@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "S2S Tradutor Local (Firefox)",
+  "version": "1.0.0",
+  "description": "Captura ou controla o repasse de áudio da aula (skills.google.com) via WebSocket para o tradutor local.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "s2s-tradutor@local",
+      "strict_min_version": "115.0"
+    }
+  },
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.skills.google.com/*",
+        "https://skills.google.com/*",
+        "https://*.cloudskillsboost.google/*",
+        "https://www.youtube.com/embed/*",
+        "https://www.youtube-nocookie.com/embed/*"
+      ],
+      "js": ["content.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

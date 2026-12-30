@@ -1,0 +1,35 @@
+services:
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: s2s-worker
+    ports:
+      - "127.0.0.1:18765:18765"
+    volumes:
+      - ./models:/app/models
+    environment:
+      - OMP_NUM_THREADS=8
+      - S2S_MODELS_DIR=/app/models
+      - S2S_WHISPER_MODEL=base.en
+      - S2S_CPU_THREADS=8
+    restart: unless-stopped
+
+  # Perfil opcional para rodar também o orquestrador Go dentro do Docker
+  # acessando o PipeWire do host (recomendado preferir o Go nativo no host).
+  tradutor:
+    build:
+      context: .
+      dockerfile: Dockerfile.go
+    container_name: s2s-tradutor
+    profiles: ["full-docker"]
+    network_mode: host
+    depends_on:
+      - worker
+    environment:
+      - XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/1000}
+      - PIPEWIRE_REMOTE=pipewire-0
+    volumes:
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/pipewire-0:${XDG_RUNTIME_DIR:-/run/user/1000}/pipewire-0
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/pulse:${XDG_RUNTIME_DIR:-/run/user/1000}/pulse
+    command: ["--mode", "pipewire", "--worker", "127.0.0.1:18765", "--http", "127.0.0.1:8080"]

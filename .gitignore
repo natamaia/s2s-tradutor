@@ -1,0 +1,28 @@
+# Ambientes virtuais e caches Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Binários compilados
+/bin/
+/tradutor
+
+# Pesos de modelos locais
+models/
+
+# Logs, transcrições locais e resultados de testes
+logs/
+result/
+*.log
+*.jsonl
+
+# Variáveis de ambiente e segredos locais
+.env
+.env.*
+!.env.example
+
+# Arquivos temporários de editor/sistema
+.DS_Store
+*.swp
+*.swo

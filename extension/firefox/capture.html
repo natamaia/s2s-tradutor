@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>S2S Tradutor - Captura Firefox</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; max-width: 560px; margin: 0 auto; }
+    h2 { color: #38bdf8; }
+    button { padding: 10px 16px; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; margin-right: 8px; }
+    #startBtn { background: #0284c7; color: #fff; }
+    #stopBtn { background: #dc2626; color: #fff; }
+    #info { margin-top: 14px; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <h2>Captura Web (Firefox)</h2>
+  <p>Clique abaixo para selecionar uma tela/guia com áudio via <code>getDisplayMedia</code> e enviar para o tradutor local.</p>
+  <button id="startBtn">Selecionar Áudio da Tela/Aba</button>
+  <button id="stopBtn" disabled>Parar</button>
+  <div id="info">Aguardando início.</div>
+  <script src="capture.js"></script>
+</body>
+</html>

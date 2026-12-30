@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "S2S Tradutor Local (EN -> PT-BR)",
+  "version": "1.0.0",
+  "description": "Captura áudio da aba atual (skills.google.com) e envia via WebSocket para o tradutor local em tempo real.",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.skills.google.com/*",
+        "https://skills.google.com/*",
+        "https://*.cloudskillsboost.google/*",
+        "https://www.youtube.com/embed/*",
+        "https://www.youtube-nocookie.com/embed/*"
+      ],
+      "js": ["content.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}
