@@ -1,20 +1,34 @@
 # S2S Tradutor Local (EN → PT-BR)
 
-Pipeline local de tradução simultânea fala-para-fala para aulas em inglês (YouTube e plataforma `skills.google.com`), otimizado para rodar **100% em CPU** (Intel Core i5-12450H com AVX2/AVX-VNNI, 23 GiB RAM, sem GPU NVIDIA).
+Pipeline local de tradução simultânea fala-para-fala para aulas em inglês (YouTube e plataforma `skills.google.com`), desenvolvido e testado em **Debian 13 (x86_64)** e otimizado para rodar **100% em CPU** (sem necessidade de GPU dedicada).
+
+## Ambiente de Desenvolvimento e Stack Utilizada
+
+* **Sistema Operacional:** Debian GNU/Linux 13 (Trixie, x86_64)
+* **Sistema de Áudio:** **PipeWire** (`pw-record` / `pw-play`) com suporte/compatibilidade **PulseAudio** (`pipewire-pulse`)
+* **Orquestrador e Servidor WebSocket/SSE:** **Go 1.24** (apenas stdlib: TCP binário, HTTP/SSE e WebSocket RFC 6455)
+* **Worker de IA Local (CPU INT8 / ONNX):** **Python 3.13** com:
+  * **VAD:** Silero VAD (ONNX) + `pre-roll` de 600 ms e corte inteligente no vale de menor energia RMS
+  * **ASR:** `faster-whisper` (`base.en` INT8) com travas anti-repetição
+  * **Tradução:** `CTranslate2` + SentencePiece (`opus-mt-tc-big-en-pt-ct2-int8` para PT-BR; `NLLB-200-600M` opcional)
+  * **Pronúncia e Síntese (TTS):** normalizador fonético EN→PT-BR (`worker/pronunciation.py`) + `piper-tts` (`pt_BR-faber-medium` via ONNX Runtime)
+* **Mídia e Extração:** **FFmpeg** e **yt-dlp**
+* **Extensões de Navegador:** Manifest V3 (`tabCapture` + `offscreen` + `AudioWorklet` no Chrome; `PipeWire` / `getDisplayMedia` no Firefox)
+* **Conteinerização (opcional):** **Docker** e **Docker Compose**
 
 ## Arquitetura (Go + Python)
 
 ```
 [skills.google.com / YouTube]
-   ├── Modo PipeWire (pw-record monitor do navegador) ──┐
-   └── Modo URL (yt-dlp + ffmpeg PCM 16kHz mono)     ──┴──► [Orquestrador Go]
-                                                                │  ▲
+   ├── Extensão Chrome/Firefox (WS :8080/ws)       ──┐
+   ├── Modo PipeWire (pw-record monitor do sistema)  ──┼──► [Orquestrador Go]
+   └── Modo URL (yt-dlp + ffmpeg PCM 16kHz mono)     ──┘        │  ▲
                                               TCP Binário       │  │ Legendas (SSE :8080)
-                                                                ▼  │ Áudio PT-BR (pw-play)
+                                              (:18765)          ▼  │ Áudio PT-BR (pw-play)
                                                           [Worker Python INT8]
                                                            1. Silero VAD (ONNX)
-                                                           2. faster-whisper (distil-small.en INT8)
-                                                           3. CTranslate2 (NLLB-200-600M INT8)
+                                                           2. faster-whisper (base.en INT8)
+                                                           3. CTranslate2 (OPUS-MT EN->PT-BR)
                                                            4. Piper TTS (pt_BR-faber-medium ONNX)
 ```
 
@@ -46,7 +60,7 @@ make run-browser
 ```
 
 ### 3. Tudo em Docker (`--profile full-docker`)
-O `docker-compose.yml` inclui o perfil `full-docker` montando `/run/user/1000/pipewire-0` e `/run/user/1000/pulse`:
+O `docker-compose.yml` inclui o perfil `full-docker` montando os sockets do PipeWire/PulseAudio via `${XDG_RUNTIME_DIR:-/run/user/1000}`:
 ```bash
 docker compose --profile full-docker up --build
 ```
